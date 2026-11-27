@@ -1,16 +1,22 @@
-// Network first, falling back to the last copy seen, so the app opens offline.
-const CACHE = 'pause-v1';
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', (event) => {
+const CACHE = "pause-d09114ef633d";
+const FILES = ["./","manifest.webmanifest","icon.svg","icon-180.png","icon-192.png","icon-512.png","assets/instrument-serif-latin-ext-400-normal-C2je3j2s.woff2","assets/instrument-serif-latin-400-normal-DnYpCC2O.woff2","assets/instrument-serif-latin-ext-400-italic-C9HzH3YL.woff2","assets/figtree-latin-ext-wght-normal-DCwSJGxG.woff2","assets/instrument-serif-latin-400-italic-DKMiL14s.woff2","assets/figtree-latin-wght-normal-D_ZTVpCC.woff2","assets/instrument-serif-latin-ext-400-normal-CFCUzsTy.woff","assets/instrument-serif-latin-ext-400-italic-D7-lnxEk.woff","assets/instrument-serif-latin-400-normal-BVbkICAY.woff","assets/instrument-serif-latin-400-italic-u__WvvIK.woff","assets/index-BOb6BQAQ.css","assets/index-CkpsWJOG.js"];
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: "reload" })))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pause-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match('./'))),
+    caches.open(CACHE).then(async (cache) => {
+      const hit = req.mode === "navigate" ? await cache.match("./") : await cache.match(req);
+      return hit || fetch(req);
+    }),
   );
 });
