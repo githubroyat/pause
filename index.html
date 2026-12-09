@@ -1,26 +1,18 @@
 <!doctype html>
-<html lang="en" data-theme="lilac">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5eefd" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="pause" />
-    <meta name="robots" content="noindex" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icon-180.png" />
-    <title>pause</title>
-    <script type="module" crossorigin src="./assets/index-YEf-d62G.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-8sPb9yrH.css">
-  </head>
-  <body>
-    <div id="root"><p class="fallback">pause is loading. If nothing happens, check your connection and open it again.</p></div>
-    <script>
-      try {
-        var t = JSON.parse(localStorage.getItem("pause-teen-v1") || "{}").theme;
-        if (t === "cherry" || t === "matcha" || t === "midnight") document.documentElement.setAttribute("data-theme", t);
-      } catch (e) {}
-    </script>
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>pause</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f6eefc;color:#2a2140;text-align:center;padding:2rem}h1{font-weight:500;font-size:2rem;margin:0 0 .5rem}p{margin:.3rem 0;color:#5b5275}</style>
+</head>
+<body>
+<div><h1>pause.</h1><p>Having a rest while it gets some work done.</p><p>Back soon. Nothing you saved has been lost.</p></div>
+<script>
+// Remove the app's offline copy so installed versions show this page too. Saved data is not touched.
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+</script>
+</body>
 </html>
