@@ -1,12 +1,22 @@
-// The app is offline for now. This replaces the old worker, clears its stored copy of the app,
-// removes itself, and reloads any open copy so it shows the holding page. Saved data is not touched.
-self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (event) {
-  event.waitUntil((async function () {
-    const keys = await caches.keys();
-    await Promise.all(keys.map(function (k) { return caches.delete(k); }));
-    await self.registration.unregister();
-    const clients = await self.clients.matchAll({ type: 'window' });
-    clients.forEach(function (c) { c.navigate(c.url); });
-  })());
+const CACHE = "pause-56cb23c1915a";
+const FILES = ["./","manifest.webmanifest","icon.svg","icon-180.png","icon-192.png","icon-512.png","assets/instrument-serif-latin-ext-400-normal-C2je3j2s.woff2","assets/instrument-serif-latin-400-normal-DnYpCC2O.woff2","assets/figtree-latin-ext-wght-normal-DCwSJGxG.woff2","assets/instrument-serif-latin-ext-400-italic-C9HzH3YL.woff2","assets/instrument-serif-latin-400-italic-DKMiL14s.woff2","assets/figtree-latin-wght-normal-D_ZTVpCC.woff2","assets/instrument-serif-latin-400-normal-BVbkICAY.woff","assets/instrument-serif-latin-ext-400-normal-CFCUzsTy.woff","assets/instrument-serif-latin-ext-400-italic-D7-lnxEk.woff","assets/instrument-serif-latin-400-italic-u__WvvIK.woff","assets/index-CHGJNXH8.css","assets/index-6_A3MmdT.js"];
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: "reload" })))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pause-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith(
+    caches.open(CACHE).then(async (cache) => {
+      const hit = req.mode === "navigate" ? await cache.match("./") : await cache.match(req);
+      return hit || fetch(req);
+    }),
+  );
 });
